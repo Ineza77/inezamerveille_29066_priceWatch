@@ -102,7 +102,8 @@ World Food Programme. (n.d.). *Rwanda - Food prices* [Data set]. Humanitarian Da
 
 
 
-[README_Phase_I_section (1).md](https://github.com/user-attachments/files/35676910/README_Phase_I_section.1.md)
+
+
 ## Phase I – Business Process Modeling
 
 ### Selected business process
@@ -150,3 +151,30 @@ Short link (redirects to the same diagram): https://tinyurl.com/2wph99wc
 | 9 | Confirm spike and escalate | Analyst | **Update** | PRICE_ALERT | Status CONFIRMED, cause, recommendation |
 | 10 | Decide response, record decision, close alert | Manager | **Update** | PRICE_ALERT | Decision, action taken, status CLOSED |
 | 11 | Archive old closed alerts | System (scheduled job) | **Delete / archive** | PRICE_ALERT | Alerts closed for over 24 months moved out of the active table |
+
+
+
+
+
+## Phase II – Data Sourcing, Normalization and Logical Design
+
+### Dataset
+- **Source:** WFP Food Prices for Rwanda, published on the Humanitarian Data Exchange (HDX): https://data.humdata.org/dataset/wfp-food-prices-for-rwanda
+- **Raw file:** [data/raw/wfp_food_prices_rwa.csv](data/raw/wfp_food_prices_rwa.csv) – kept exactly as downloaded (never edited)
+- **Size:** 157,793 records, 16 columns, January 2000 to August 2026
+- **One record:** the price of one commodity in one market for one month and one price type (Retail or Wholesale)
+- **Personal data:** none (markets, commodities and prices only), so no anonymisation was needed
+- **Dataset card (source, licence, format, size, date collected, quality report with counts):** [data/dataset_card.md](data/dataset_card.md)
+
+### Design documents
+| Deliverable | File |
+|---|---|
+| Normalization (UNF → 1NF → 2NF → 3NF with real rows, field mapping, class demo) | [docs/design/normalization.md](docs/design/normalization.md) |
+| Logical ERD (crow's-foot notation) | [docs/design/erd.png](docs/design/erd.png) |
+| Data dictionary (columns, keys, required/unique, relationships) | [docs/design/data_dictionary.md](docs/design/data_dictionary.md) |
+
+### Summary of the design
+- **12 tables in 3NF:** PROVINCE, DISTRICT, MARKET, CATEGORY, UNIT, COMMODITY, PRICE_TYPE, PRICE_FLAG, PRICE_RECORD, PRICE_RECORD_FLAG (junction table), plus the system tables PRICE_ALERT and AUDIT_LOG from Phase I.
+- **Normalization steps:** 1NF removed the repeating group in `priceflag`; 2NF removed partial dependencies on market and commodity; 3NF removed transitive dependencies (district → province, commodity → category and unit).
+- **Data quality (counts only, nothing fixed yet):** 0 missing values and 0 duplicates, but dates and numbers are stored as text, 6,520 rows have two values in `priceflag`, and 2,246 rows have the placeholder district `Administrative unit not available`. Cleaning is done in Phase IV.
+
